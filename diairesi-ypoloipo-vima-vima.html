@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Διαίρεση με υπόλοιπο – βήμα βήμα</title>
+<style>
+:root{--bg:#fff;--fg:#1a2b3c;--mu:#5d6d7e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14202b;--fg:#e8eef4;--mu:#9aa9b8}}
+:root[data-theme=dark]{--bg:#14202b;--fg:#e8eef4;--mu:#9aa9b8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:clamp(12px,min(1.8vw,3.2vh),34px)/1.35 system-ui,'Segoe UI',Arial,sans-serif}
+@media(max-aspect-ratio:1/1){body{font-size:3.4vw}.row{flex-direction:column}}
+section{padding:1em 2.5vw 4.5em}
+h2{font-size:1.2em;margin:.2em 0 .7em;font-weight:600}
+h2 b{color:#0aa5e0;font-size:1.4em;margin-right:.3em}
+.row{display:flex;gap:2vw;align-items:flex-start}
+.pn{flex:1;min-width:0;border-radius:.6em;padding:.7em .9em;color:#1a2b3c}
+.dv{display:flex;font:1.5em/1.25 'DejaVu Sans Mono','Courier New',monospace}
+.L{border-right:.08em solid #222;padding-right:.3em}
+.L div{white-space:pre}
+.L i{font-style:normal;display:inline-block;width:0;transform:translateX(-.3em)}
+.R{padding-left:.4em}
+.dd{border-bottom:.08em solid #222}
+.qq{min-height:1.3em}
+.ul{display:inline-block;border-bottom:.07em solid #222;line-height:1.1}
+.V{display:inline-block;text-align:right;font:1.4em/1.3 'DejaVu Sans Mono','Courier New',monospace;margin-top:.4em}
+.bd{border-bottom:.07em solid #222}
+.s,.qp{opacity:0;transition:opacity .3s}
+.on{opacity:1}
+.bx{display:inline-block;flex:none;width:1.5em;height:1.5em;border:.12em solid #c0392b;border-radius:.25em;text-align:center;line-height:1.3em;color:#c0392b;font-weight:700;vertical-align:middle}
+.vd{display:flex;gap:.5em;align-items:flex-start;margin-top:.6em;font-size:.9em}
+.ck{margin-top:.6em;font-size:.95em;line-height:1.5}
+.bub{background:#dce6f7;color:#1a2b3c;border-radius:1em;padding:.5em .8em;margin-bottom:.5em}
+.ans{margin:.5em 0;padding-left:.7em;border-left:.25em solid #0aa5e0}
+.cl{position:relative;display:inline-block;min-width:3ch}
+.cl b{position:absolute;inset:0;text-align:center;background:#fff;font-weight:400}
+.ph{color:#888}
+.g{border-color:#239b56;color:#239b56}
+footer{position:fixed;left:0;right:0;bottom:calc(.5em + env(safe-area-inset-bottom,0px));text-align:center;font-size:.75em;color:var(--mu);pointer-events:none}
+nav{position:fixed;right:1em;bottom:calc(.4em + env(safe-area-inset-bottom,0px));display:flex;gap:.5em}
+button{font:inherit;padding:.35em .9em;border:0;border-radius:.5em;background:#0aa5e0;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer>© myspiderwebsite</footer>
+<nav><button id="b0">◀ Πίσω</button><button id="b1">Επόμενο ▶</button></nav>
+<script>
+let T0=0,K=0;
+function dv(D,d,rows){let L='',Q='';
+ rows.forEach(r=>{const[a,p]=r.split('|'),m=/^( *)(−.*)$/.exec(a);
+  const x=m?m[1]+'<span class=ul>'+m[2]+'</span>':a;let q='';
+  if(p){K++;Q+=`<span class=qp id=q${K}>${p}</span>`;q=` data-q=q${K}`}
+  L+=`<div class=s data-t=${++T0}${q}>${x}</div>`});
+ return `<div class=dv><div class=L><div>${D}</div>${L}</div><div class=R><div class=dd>${d}</div><div class=qq>${Q}</div></div></div>`}
+function vd(l,x){const t=++T0;return `<div class=vd><span class="bx${l=='Σ'?' g':''}"><b class="s k" data-t=${t}>${l}</b></span><span class="s k" data-t=${t}>${x}</span></div>`}
+function ck(x){return `<div class="s k ck" data-t=${++T0}>${x}</div>`}
+function vr(rows){return '<div class=V>'+rows.map((r,i)=>`<div class="s${i==1||i==3?' bd':''}" data-t=${++T0}>${r}</div>`).join('')+'</div>'}
+const pn=(c,x)=>`<div class=pn style="background:${c}">${x}</div>`;
+const c=(v,t)=>`<span class=cl><span class=ph>……</span><b class="s${t==4?' k':''}" data-t=${t}>${v}</b></span>`;
+const A=[];
+
+T0=0;
+A.push(`<section><h2><b>Α</b> Κοιτάζω κάθε διαίρεση. Βάζω <span class="bx g">Σ</span> αν είναι σωστή και <span class=bx>Λ</span> αν είναι λάθος. Λέω γιατί.</h2><div class=row>`+
+pn('#f9d9e8',dv(' 743',5,['−5|1',' 24','−20|4',' 043',' −35|7','   8'])+vd('Λ','Το υπόλοιπο 8 είναι μεγαλύτερο από τον διαιρέτη 5. Στο 43 το 5 χωράει 8 φορές, όχι 7. Σωστό: 148, υπόλοιπο 3.'))+
+pn('#d5e8f9',dv(' 574',7,['−54|8','  34',' −28|4','   6'])+vd('Λ','Επαλήθευση: 84 × 7 + 6 = 594, όχι 574. Λάθος γινόμενο: 8 × 7 = 56, όχι 54. Σωστό: 82, υπόλοιπο 0.'))+
+pn('#e4f4d4',dv(' 6<i>.</i>254',3,['−6|2',' 025|0',' −24|8','   14','  −12|4','    2'])+vd('Σ','Το υπόλοιπο 2 είναι μικρότερο από τον διαιρέτη 3 και η επαλήθευση βγαίνει: 2.084 × 3 + 2 = 6.254. Η διαίρεση είναι σωστή.'))+
+'</div></section>');
+
+T0=0;
+A.push(`<section><h2><b>Β</b> Ποια λύση είναι σωστή;</h2><div class=row>`+
+pn('#efe3f7','<div class=bub>Άρης: Εγώ βρήκα πηλίκο 18.</div>'+dv(' 92',5,['−5|1',' 42','−40|8','  2'])+vr(['18','× 5','90','+ 2','92']))+
+pn('#efe3f7','<div class=bub>Ελπίδα: Εγώ βρήκα πηλίκο 17.</div>'+dv(' 92',5,['−5|1',' 42','−35|7','  7'])+vr(['17','× 5','85','+ 7','92']))+
+`</div><p>● Μπορεί να είναι σωστές και οι δύο; Πώς το ξέρουμε;</p><div class="s k ans" data-t=${++T0}>Όχι. Και οι δύο επαληθεύουν (90 + 2 = 92 και 85 + 7 = 92), αλλά στης Ελπίδας το υπόλοιπο 7 είναι μεγαλύτερο από τον διαιρέτη 5. Σωστή είναι του Άρη: 18, υπόλοιπο 2.</div></section>`);
+
+T0=0;
+A.push(`<section><h2><b>Γ</b> Λύνω και ελέγχω:</h2><div class=row>`+
+pn('#e1f2ea',dv(' 5<i>.</i>318',7,['−49|7','  41',' −35|5','   68','  −63|9','    5'])+ck('υ = 5 &lt; 7 ✓<br>759 × 7 = 5.313<br>5.313 + 5 = 5.318 ✓'))+
+pn('#e1f2ea',dv(' 8<i>.</i>075',8,['−8|1',' 0075|00','  −72|9','    3'])+ck('υ = 3 &lt; 8 ✓<br>1.009 × 8 = 8.072<br>8.072 + 3 = 8.075 ✓'))+
+pn('#e1f2ea',dv(' 9<i>.</i>847',3,['−9|3',' 08',' −6|2','  24',' −24|8','   07','   −6|2','    1'])+ck('υ = 1 &lt; 3 ✓<br>3.282 × 3 = 9.846<br>9.846 + 1 = 9.847 ✓'))+
+'</div></section>');
+
+A.push(`<section><h2><b>Δ</b> Ο μυστικός αριθμός</h2><div class=row><div class=bub style="flex:1">Σκέφτομαι έναν αριθμό. Όταν τον διαιρέσω με το 8, βρίσκω πηλίκο 13 και περισσεύουν 6. Ποιος αριθμός είναι;</div>
+<div class=pn style="flex:1;background:#fff;border:.12em solid #c0392b"><p style="margin:0 0 .5em;font-size:.85em">Γράφω τα νούμερα στη διαίρεση και βρίσκω τον αριθμό:</p>
+<div class=dv><div class=L><div>${c(110,4)}</div></div><div class=R><div class=dd>${c(8,1)}</div><div class=qq>${c(13,1)}</div></div></div>
+<div class=dv style="font-size:1.3em">υ = ${c(6,1)}</div></div></div>
+<div class=s data-t=2 style="font-size:1.4em;margin-top:.6em">Επαλήθευση: 13 × 8 = 104</div>
+<div class=s data-t=3 style="font-size:1.4em">104 + 6 = 110</div>
+<div class="s k ans" data-t=4 style="font-size:1.4em">Ο αριθμός είναι 110.</div></section>`);
+
+const $=id=>document.getElementById(id);
+$('app').innerHTML=A.join('');
+const S=[...document.querySelectorAll('section')];let i=0;
+S.forEach(s=>{let n=0;s.q=[...s.querySelectorAll('.s')];s.q.forEach(e=>{if(!e.dataset.t)e.dataset.t=++n});s.T=[...new Set(s.q.map(e=>+e.dataset.t))].sort((a,b)=>a-b);s.c=0});
+function R(){const s=S[i];S.forEach((x,j)=>x.hidden=j!=i);
+ s.q.forEach(e=>{const o=+e.dataset.t<=s.c;e.classList.toggle('on',o);if(e.dataset.q)$(e.dataset.q).classList.toggle('on',o)});
+ const nx=s.T.find(t=>t>s.c),k=nx&&s.q.some(e=>+e.dataset.t==nx&&e.classList.contains('k'));
+ $('b1').textContent=k?'Έλεγχος ✔':(nx||i<S.length-1)?'Επόμενο ▶':'Τέλος';scrollTo(0,0)}
+function N(){const s=S[i],nx=s.T.find(t=>t>s.c);if(nx)s.c=nx;else if(i<S.length-1)i++;R()}
+function P(){const s=S[i];if(s.c>0)s.c=[...s.T].reverse().find(t=>t<s.c)||0;else if(i>0){i--;S[i].c=S[i].T[S[i].T.length-1]}R()}
+$('b1').onclick=()=>{N();$('b1').blur()};$('b0').onclick=()=>{P();$('b0').blur()};
+onkeydown=e=>{if(['ArrowRight',' ','Enter','PageDown'].includes(e.key)){e.preventDefault();N()}else if(['ArrowLeft','Backspace','PageUp'].includes(e.key)){e.preventDefault();P()}};
+R();
+</script>
+</body>
+</html>
