@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2η Επανάληψη: Εξάσκηση – Μαθηματικά Δ΄</title>
+<style>
+:root{--ink:#1d2733;--blue:#1F4E79;--soft:#eaf3fb;--ok:#1b8a3a;--bad:#c0392b;--line:#9aa7b4}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;font-size:22px;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+.sub{text-align:center;color:#667;font-size:19px;margin:0}
+h1{text-align:center;color:var(--blue);font-size:32px;margin:4px 0 14px}
+.who{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.who label{flex:1;min-width:240px}
+.who input[type=text]{font:inherit;border:0;border-bottom:2px dotted var(--line);background:transparent;width:70%}
+.card{background:#fff;border:2px solid #d5dee8;border-radius:14px;padding:16px 20px;margin:18px 0}
+h2{color:var(--blue);font-size:26px;margin:0 0 8px}
+h3{font-size:21px;margin:12px 0 4px;color:#33475b}
+p{margin:6px 0}
+input.n{font:inherit;width:3.6em;text-align:center;border:2px solid var(--line);border-radius:8px;padding:3px 4px;background:#fff}
+input.n.w{width:5.2em}
+input.n.t{width:12em}
+.ok{border-color:var(--ok)!important;background:#e9f7ed!important}
+.bad{border-color:var(--bad)!important;background:#fdecea!important}
+.row{margin:10px 0}
+.numbox{display:inline-block;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:4px 14px;font-weight:700;margin:6px 0}
+button.go{font:inherit;font-weight:700;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:8px 22px;cursor:pointer;margin-top:8px}
+button.go:hover{filter:brightness(1.15)}
+.msg{display:inline-block;margin-left:12px;font-weight:700}
+.msg.ok{color:var(--ok);background:none!important;border:0!important}
+.msg.bad{color:var(--bad);background:none!important;border:0!important}
+footer{text-align:center;color:#667;font-size:18px;margin-top:24px}
+.cgrid{grid-template-columns:repeat(auto-fit,minmax(350px,1fr))}
+.pathline.hit{stroke:#1b8a3a;stroke-width:6}
+@media print{body{background:#fff;font-size:18px}.card{break-inside:avoid;border-color:#bbb}button.go,.msg{display:none}}
+/* ---------- operation cycles ---------- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:14px 10px;justify-items:center;margin:10px 0}
+.cyc{position:relative;width:350px;height:200px}
+.cyc > *{position:absolute}
+.cyc svg{left:0;top:0}
+.cb{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #445;border-radius:6px;font-size:21px;font-weight:700;color:#1d2733;padding:0;font-family:inherit}
+.cb.given{background:#eaf3fb}
+.cs{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #445;border-radius:50%;font-size:24px;font-weight:700;color:#1d2733;padding:0;font-family:inherit}
+.cs.given{background:#eaf3fb}
+input.cb{width:100%;height:100%;outline:none;text-align:center}
+select.cs{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;cursor:pointer;outline:none}
+
+/* ---------- maze ---------- */
+.mz{position:relative;width:800px;height:330px;margin:8px auto;max-width:100%}
+.mz > *{position:absolute}
+.mz svg{left:0;top:0}
+.mn{display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #445;border-radius:6px;font-size:21px;font-weight:700;color:#1d2733;padding:0;font-family:inherit}
+.mn.given{background:#eaf3fb}
+input.mn{outline:none;text-align:center}
+.me{display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid #9aa7b4;border-radius:13px;font-size:18px;color:#1d2733;white-space:nowrap}
+.mt{font-size:18px;font-weight:700;color:#556;text-align:center}
+.mzwrap{overflow-x:auto}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.chip{font:inherit;font-weight:700;background:#fff;color:#1d2733;border:2px solid #9aa7b4;border-radius:50px;padding:6px 18px;cursor:pointer;margin:0}
+.chip.sel{background:#7cc4ea;border-color:#1F4E79}
+.chip.ok{border-color:#1b8a3a;background:#e9f7ed}
+.chip.bad{border-color:#c0392b;background:#fdecea}
+
+</style>
+</head>
+<body>
+<main>
+<p class="sub">Μαθηματικά Δ΄ Τάξης</p>
+<h1>2η Επανάληψη: Εξάσκηση</h1>
+<div class="who"><label>Όνομα: <input type="text"></label><label>Ημερομηνία: <input type="text"></label></div>
+
+<!-- 1 -->
+<section class="card">
+<h2>1. Οι κύκλοι των πράξεων</h2>
+<p>Συμπληρώνω κατάλληλα τους αριθμούς και τα σύμβολα των πράξεων (+, −, ×, ÷):</p>
+<div id="cycles" class="cgrid"></div>
+<button class="go" onclick="check1()">Έλεγχος</button><span class="msg" id="m1"></span>
+</section>
+
+<!-- 2 -->
+<section class="card">
+<h2>2. Το τετραπλάσιο</h2>
+<p>Αν το <b>τετραπλάσιο</b> ενός αριθμού είναι το <b>2.800</b>, ποιο είναι το διπλάσιό του; Ποιο είναι το πενταπλάσιό του;</p>
+<div class="row">Ο αριθμός είναι <input class="n w" id="a2" inputmode="numeric">, το διπλάσιό του είναι <input class="n w" id="b2" inputmode="numeric"> και το πενταπλάσιό του είναι <input class="n w" id="c2" inputmode="numeric">.</div>
+<button class="go" onclick="check2()">Έλεγχος</button><span class="msg" id="m2"></span>
+</section>
+
+<!-- 3 -->
+<section class="card">
+<h2>3. Διαιρούνται ακριβώς;</h2>
+<p>Ποιοι από τους παρακάτω αριθμούς διαιρούνται ακριβώς με το 4; Εκτιμώ και πατάω πάνω στους αριθμούς:</p>
+<div class="chips" id="chips3"></div>
+<div class="row">Ελέγχω το 6.002: 6.002 : 4 = <input class="n w" id="q3" inputmode="numeric"> και υπόλοιπο <input class="n" id="r3" inputmode="numeric"></div>
+<button class="go" onclick="check3()">Έλεγχος</button><span class="msg" id="m3"></span>
+</section>
+
+<!-- 4 -->
+<section class="card">
+<h2>4. Ο λαβύρινθος</h2>
+<p>Βοηθώ το ποντικάκι να βγει από τον λαβύρινθο! Υπολογίζω τα γινόμενα και ακολουθώ μόνο τους αριθμούς του πλαισίου. Προσοχή: πίσω από όλους τους άλλους αριθμούς κρύβονται παγίδες! Γράφω τα γινόμενα στα κουτάκια του δρόμου.</p>
+<p><span class="numbox">6.000, &nbsp;270, &nbsp;3.000, &nbsp;700, &nbsp;0, &nbsp;1.000</span></p>
+<div class="mzwrap"><div id="maze" class="mz"></div></div>
+<button class="go" onclick="check4()">Έλεγχος</button><span class="msg" id="m4"></span>
+</section>
+
+<!-- 5 -->
+<section class="card">
+<h2>5. Πολλαπλάσια</h2>
+<h3>α) Πατάω τα πολλαπλάσια του 2:</h3>
+<div class="chips" id="chips5a"></div>
+<h3>β) Πατάω τα πολλαπλάσια του 5:</h3>
+<div class="chips" id="chips5b"></div>
+<div class="row">γ) Πολλαπλάσια και του 2 και του 5 ταυτόχρονα (τα γράφω χωρισμένα με κόμμα): <input class="n t" id="both" type="text"></div>
+<div class="row">Παρατηρώ ότι είναι πολλαπλάσια του <input class="n" id="obs" inputmode="numeric">.</div>
+<button class="go" onclick="check5()">Έλεγχος</button><span class="msg" id="m5"></span>
+</section>
+
+<footer>© myspiderwebsite</footer>
+</main>
+
+<script>
+/* ===== data ===== */
+const CYCLES=[
+ {top:'620',symR:'×',right:{a:'10'},bottom:'6.200',left:{a:'10'},symL:{a:'÷'}},
+ {top:{a:'4.800'},symR:'÷',right:'100',bottom:'48',left:{a:'100'},symL:'×'},
+ {top:{a:'45'},symR:'×',right:'1.000',bottom:'45.000',left:{a:'1.000'},symL:'÷'},
+ {top:'3.450',symR:'+',right:'550',bottom:{a:'4.000'},left:{a:'550'},symL:{a:'−'}},
+ {top:'7.320',symR:'−',right:'420',bottom:{a:'6.900'},left:{a:'420'},symL:'+'},
+ {top:{a:'3.500'},symR:'+',right:'600',bottom:'4.100',left:{a:'600'},symL:'−'}
+];
+const MZ_CX=[190,430,670], MZ_CY=[50,165,280];
+const MZ_EDGES=[
+ [0,0,0,1,'30 × 100',1],[0,1,1,1,'73 × 0',1],[1,1,1,0,'25 × 40',1],
+ [1,0,2,0,'18 × 15',1],[2,0,2,1,'6 × 1.000',1],[2,1,2,2,'35 × 20',1],
+ [0,0,1,0,'16 × 25',0],[0,1,0,2,'40 × 100',0],[0,2,1,2,'43 × 6',0],
+ [1,1,1,2,'5 × 1.000',0],[1,1,2,1,'36 × 42',0],[1,2,2,2,'9 × 80',0]
+];
+const MZ_VALUES={'0,1':'3.000','1,1':'0','1,0':'1.000','2,0':'270','2,1':'6.000','2,2':'700'};
+
+/* ===== helpers ===== */
+function mk(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e}
+function put(e,cx,cy,w,h){e.style.left=(cx-w/2)+'px';e.style.top=(cy-h/2)+'px';e.style.width=w+'px';e.style.height=h+'px'}
+const SVGNS='http://www.w3.org/2000/svg';
+
+/* ===== cycles ===== */
+function cycNum(spec,interactive){
+  if(typeof spec==='string'){const d=mk('div','cb given');d.textContent=spec;return d}
+  if(interactive){const i=mk('input','cb');i.type='text';i.setAttribute('inputmode','numeric');i.dataset.a=spec.a;i.dataset.kind='num';return i}
+  return mk('div','cb');
+}
+function cycSym(spec,interactive){
+  if(typeof spec==='string'){const d=mk('div','cs given');d.textContent=spec;return d}
+  if(interactive){
+    const s=mk('select','cs');s.dataset.a=spec.a;s.dataset.kind='sym';
+    ['','×','÷','+','−'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o)});
+    return s;
+  }
+  return mk('div','cs');
+}
+function renderCycles(root,interactive){
+  root.innerHTML='';
+  CYCLES.forEach((c,i)=>{
+    const box=mk('div','cyc');
+    const svg=document.createElementNS(SVGNS,'svg');
+    svg.setAttribute('viewBox','0 0 350 200');svg.setAttribute('width','350');svg.setAttribute('height','200');
+    svg.innerHTML='<defs><marker id="ah'+i+'" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#445"/></marker></defs>'+
+      '<path d="M217,25 C340,25 340,175 217,175" fill="none" stroke="#445" stroke-width="2" marker-end="url(#ah'+i+')"/>'+
+      '<path d="M133,175 C10,175 10,25 133,25" fill="none" stroke="#445" stroke-width="2" marker-end="url(#ah'+i+')"/>';
+    box.appendChild(svg);
+    const parts=[['top',175,25,84,34,cycNum],['bottom',175,175,84,34,cycNum],['right',300,100,84,34,cycNum],['left',50,100,84,34,cycNum]];
+    parts.forEach(([k,x,y,w,h,f])=>{const e=f(c[k],interactive);e.dataset.part=k;put(e,x,y,w,h);box.appendChild(e)});
+    [['symR',286,48],['symL',64,152]].forEach(([k,x,y])=>{const e=cycSym(c[k],interactive);e.dataset.part=k;put(e,x,y,34,34);box.appendChild(e)});
+    root.appendChild(box);
+  });
+}
+
+/* ===== maze ===== */
+function renderMaze(root,interactive){
+  root.innerHTML='';
+  const svg=document.createElementNS(SVGNS,'svg');
+  svg.setAttribute('viewBox','0 0 800 330');svg.setAttribute('width','800');svg.setAttribute('height','330');
+  let s='<defs><marker id="mzah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#445"/></marker></defs>';
+  const NW=84,NH=40;
+  const seg=(x1,y1,x2,y2,p,extra)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#667" stroke-width="3" '+(p?'class="pathline" ':'')+(extra||'')+'/>';
+  s+=seg(10,50,MZ_CX[0]-NW/2,50,0);
+  s+=seg(MZ_CX[2]+NW/2,280,790,280,0,'marker-end="url(#mzah)"');
+  MZ_EDGES.forEach(([r1,c1,r2,c2,lab,p])=>{
+    const x1=MZ_CX[c1],y1=MZ_CY[r1],x2=MZ_CX[c2],y2=MZ_CY[r2];
+    if(y1===y2){const d=x2>x1?1:-1;s+=seg(x1+d*NW/2,y1,x2-d*NW/2,y2,p)}
+    else{const d=y2>y1?1:-1;s+=seg(x1,y1+d*NH/2,x2,y2-d*NH/2,p)}
+  });
+  svg.innerHTML=s;root.appendChild(svg);
+  /* edge labels */
+  const lbl=(cx,cy,t,w)=>{const e=mk('div','me');e.textContent=t;put(e,cx,cy,w,26);root.appendChild(e)};
+  lbl(88,50,'15 × 10',84);
+  MZ_EDGES.forEach(([r1,c1,r2,c2,t])=>lbl((MZ_CX[c1]+MZ_CX[c2])/2,(MZ_CY[r1]+MZ_CY[r2])/2,t,t.length>8?100:92));
+  /* start / exit texts */
+  [['Είσοδος',70,22],['Έξοδος',745,252]].forEach(([t,x,y])=>{const e=mk('div','mt');e.textContent=t;put(e,x,y,100,24);root.appendChild(e)});
+  /* nodes */
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+    const key=r+','+c;let e;
+    if(r===0&&c===0){e=mk('div','mn given');e.textContent='150'}
+    else if(interactive){e=mk('input','mn');e.type='text';e.setAttribute('inputmode','numeric');e.dataset.a=MZ_VALUES[key]||'';e.dataset.key=key}
+    else e=mk('div','mn');
+    put(e,MZ_CX[c],MZ_CY[r],NW,NH);root.appendChild(e);
+  }
+}
+
+
+const $=id=>document.getElementById(id);
+const parseK=v=>{v=String(v).trim().replace(/\s/g,'').replace(/\./g,'').replace(',','.');return v===''?NaN:Number(v)};
+const numK=el=>parseK(el.value);
+const mark=(el,good)=>{el.classList.remove('ok','bad');el.classList.add(good?'ok':'bad')};
+const say=(id,good,txt)=>{const m=$(id);m.className='msg '+(good?'ok':'bad');m.textContent=txt};
+
+/* chips */
+function renderChips(root,labels){
+  root.innerHTML='';
+  labels.forEach(l=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.dataset.v=parseK(l);
+    b.addEventListener('click',()=>{b.classList.toggle('sel');b.classList.remove('ok','bad')});
+    root.appendChild(b);
+  });
+}
+function gradeChips(root,rule){
+  let all=true;
+  root.querySelectorAll('.chip').forEach(b=>{
+    const sel=b.classList.contains('sel'),should=rule(+b.dataset.v);
+    b.classList.remove('ok','bad');
+    if(sel&&should)b.classList.add('ok');
+    else if(sel&&!should){b.classList.add('bad');all=false}
+    else if(!sel&&should){b.classList.add('bad');all=false}
+  });
+  return all;
+}
+
+renderCycles($('cycles'),true);
+renderMaze($('maze'),true);
+renderChips($('chips3'),['72','90','4.000','6.002','15.000']);
+const N5=['8','15','36','50','71','120','245','400','1.002','1.505','2.000','3.333'];
+renderChips($('chips5a'),N5);
+renderChips($('chips5b'),N5);
+
+function check1(){
+  let all=true;
+  $('cycles').querySelectorAll('[data-a]').forEach(el=>{
+    const good=el.dataset.kind==='num'?numK(el)===parseK(el.dataset.a):el.value===el.dataset.a;
+    mark(el,good);if(!good)all=false;
+  });
+  say('m1',all,all?'✔ Μπράβο! Όλοι οι κύκλοι είναι σωστοί.':'✘ Έλεγξε τους κύκλους με κόκκινο. Το αποτέλεσμα πρέπει να βγαίνει και προς τις δύο κατευθύνσεις.');
+}
+
+function check2(){
+  let all=true;
+  [['a2',700],['b2',1400],['c2',3500]].forEach(([i,v])=>{const g=numK($(i))===v;mark($(i),g);if(!g)all=false});
+  say('m2',all,all?'✔ Μπράβο! 2.800 : 4 = 700.':'✘ Βρες πρώτα τον αριθμό: αν το τετραπλάσιό του είναι 2.800, τι κάνεις;');
+}
+
+function check3(){
+  const c=gradeChips($('chips3'),v=>v%4===0);
+  const q=numK($('q3'))===1500,r=numK($('r3'))===2;
+  mark($('q3'),q);mark($('r3'),r);
+  if(c&&q&&r)say('m3',true,'✔ Μπράβο! Διαιρούνται ακριβώς το 72, το 4.000 και το 15.000.');
+  else if(!c)say('m3',false,'✘ Κάποια επιλογή δεν είναι σωστή. Δοκίμασε να διαιρέσεις με το 4.');
+  else say('m3',false,'✘ Έλεγξε τη διαίρεση 6.002 : 4.');
+}
+
+function check4(){
+  let all=true;
+  $('maze').querySelectorAll('input.mn').forEach(el=>{
+    const a=el.dataset.a;
+    if(a===''){
+      if(el.value.trim()!==''){mark(el,false);all=false}else el.classList.remove('ok','bad');
+    }else{
+      const g=numK(el)===parseK(a);mark(el,g);if(!g)all=false;
+    }
+  });
+  $('maze').querySelectorAll('.pathline').forEach(l=>l.classList.toggle('hit',all));
+  say('m4',all,all?'✔ Μπράβο! Το ποντικάκι βγήκε από τον λαβύρινθο.':'✘ Έλεγξε τα γινόμενα και τον δρόμο. Μόνο οι αριθμοί του πλαισίου είναι σωστοί.');
+}
+
+function check5(){
+  const a=gradeChips($('chips5a'),v=>v%2===0);
+  const b=gradeChips($('chips5b'),v=>v%5===0);
+  const got=$('both').value.split(/[,;\s]+/).map(parseK).filter(x=>!isNaN(x));
+  const want=[50,120,400,2000];
+  const bothOk=new Set(got).size===4&&got.length===4&&want.every(w=>got.includes(w));
+  mark($('both'),bothOk);
+  const o=numK($('obs'))===10;mark($('obs'),o);
+  if(a&&b&&bothOk&&o)say('m5',true,'✔ Μπράβο! Τα πολλαπλάσια του 2 και του 5 μαζί είναι πολλαπλάσια του 10.');
+  else if(!a||!b)say('m5',false,'✘ Έλεγξε τις επιλογές σου στο α) και στο β).');
+  else if(!bothOk)say('m5',false,'✘ Ποιοι αριθμοί επιλέχθηκαν και στις δύο περιπτώσεις;');
+  else say('m5',false,'✘ Δες τι κοινό έχουν αυτοί οι αριθμοί.');
+}
+</script>
+</body>
+</html>
