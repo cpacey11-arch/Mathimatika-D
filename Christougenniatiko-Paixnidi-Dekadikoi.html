@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Το Εργαστήρι του Άη Βασίλη – Δεκαδικοί αριθμοί</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Noto+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d1b34; --spruce:#14443a; --cran:#b3202a; --gold:#f4c24d; --snow:#f7fbff;
+  --ink:#1d2a3a; --ok:#2f7d4f; --bad:#c62828;
+  --head:'Comfortaa','Trebuchet MS','Segoe UI',Arial,sans-serif;
+  --body:'Noto Sans','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:var(--body);font-size:20px;line-height:1.5;color:var(--ink);
+  background:linear-gradient(180deg,var(--night) 0%,#10294a 40%,var(--spruce) 100%) fixed;overflow-x:hidden}
+
+/* χιόνι */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-24px;width:var(--s);height:var(--s);border-radius:50%;
+  background:radial-gradient(circle,#fff 0 42%,rgba(255,255,255,0) 72%);opacity:.9;
+  animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,30px),108vh,0)}}
+
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:0 14px 20px}
+header{text-align:center}
+.lights{display:flex;justify-content:space-around;height:44px;margin:0 -14px 6px;
+  background:linear-gradient(#070d1a,#070d1a) 0 7px/100% 3px no-repeat}
+.bulb{width:15px;height:23px;margin-top:8px;border-radius:50% 50% 55% 55%;background:var(--c);
+  box-shadow:0 0 12px 2px var(--c);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(.5)}}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(28px,6.2vw,46px);line-height:1.15;color:var(--gold);
+  text-shadow:0 3px 0 #7a1219,0 0 20px rgba(244,194,77,.35);margin:8px 0 4px}
+.sub{margin:0 0 6px;color:#dbe8f5;font-size:19px}
+
+/* πλαίσιο με ριγέ μπαστουνάκι */
+.panel{background:repeating-linear-gradient(135deg,var(--cran) 0 12px,#fff 12px 24px);padding:8px;
+  border-radius:26px;box-shadow:0 12px 30px rgba(0,0,0,.45);margin:16px 0}
+.panel>.in{background:var(--snow);border-radius:19px;padding:22px 24px}
+
+h2{font-family:var(--head);color:var(--cran);font-size:clamp(22px,4.6vw,30px);line-height:1.2;margin:0}
+.letter{max-width:640px;margin:0 auto}
+.seal{font-size:54px;line-height:1;margin:0 0 4px;text-align:center}
+.letter h2{text-align:center;margin-bottom:12px}
+.sign{font-family:var(--head);font-weight:700;color:var(--cran);text-align:right;margin-top:-6px}
+.rules{background:#eef5fb;border-radius:14px;padding:12px 18px 12px 36px;margin:14px 0 20px;font-size:18px}
+.center{text-align:center}
+
+.btn{font-family:var(--head);font-weight:700;font-size:22px;border:0;border-radius:16px;padding:12px 26px;
+  cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn.check{background:var(--ok)} .btn.next{background:var(--cran)} .btn.ghost{background:#546e7a;font-size:18px;padding:8px 16px;margin-top:10px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.ans:focus-visible,.sel:focus-visible,.colbtn:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+
+/* πρόοδος */
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+#track{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--head);
+  background:#223a5c;color:#9db4d0;border:2px solid #34527d}
+.dot.cur{background:var(--gold);color:#5a3b00;border-color:#fff}
+.dot.done{background:var(--ok);color:#fff;border-color:#bfe3c9;font-size:16px}
+.dot.skip{background:#546e7a;color:#fff;border-color:#9eb3be;font-size:16px}
+#score{font:700 20px var(--head);color:var(--gold);background:rgba(0,0,0,.28);padding:6px 14px;border-radius:999px}
+
+/* σταθμός */
+.st-head{display:flex;gap:14px;align-items:center}
+.st-ico{font-size:46px;line-height:1}
+.st-num{font-size:16px;color:#5a6b7d}
+.story{background:#eef5fb;border-left:6px solid var(--spruce);padding:10px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+.q{margin:12px 0}
+.vis{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin:8px 0}
+.gridsvg{width:min(100%,250px);height:auto;flex:none}
+.gridsvg.small{width:150px}
+.blocks{width:min(100%,380px);height:auto;display:block;margin:4px 0 8px}
+.legend{font-size:18px}
+.actions{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+
+.ans{font:700 24px var(--head);width:5.2em;padding:6px 8px;border:3px solid #90a4ae;border-radius:12px;text-align:center;background:#fff;color:var(--ink)}
+.ans.w3{width:3.6em}
+.ans:disabled,.sel:disabled{opacity:1;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+.ans.ok,.sel.ok,.coins.ok{border-color:var(--ok);background:#e6f4ea}
+.ans.bad,.sel.bad,.coins.bad{border-color:var(--bad);background:#fdecea}
+.ans.shown,.sel.shown,.coins.shown{border-color:#1565c0;background:#e3f0fc}
+
+.fb{display:none;margin-top:16px;font-weight:700;font-size:20px;padding:12px 16px;border-radius:14px}
+.fb.show{display:block}
+.fb.good{background:#e6f4ea;color:#1b5e20}
+.fb.hint{background:#fff4d6;color:#6b4a00}
+.fb.warn{background:#e8eef7;color:#23395b}
+.fb.shown{background:#e3f0fc;color:#0d47a1}
+
+/* κέρματα */
+.coin{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;flex:none;
+  font:700 17px var(--head);color:#3b2a00;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35),0 3px 5px rgba(0,0,0,.3)}
+.coin.e1{background:radial-gradient(circle,#f1c453 0 52%,#cfd6db 54% 100%)}
+.coin.c10{background:radial-gradient(circle at 35% 30%,#ffe69a,#d4a017)}
+.coin.c1{background:radial-gradient(circle at 35% 30%,#f6b88b,#b5651d);color:#4a1f00}
+.coins{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 14px;padding:8px;border-radius:18px;border:3px solid transparent}
+.coinbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 14px;border-radius:16px;
+  border:3px solid #cfd8dc;cursor:pointer;background:#fff;font-size:18px}
+.coinbtn input{position:absolute;opacity:0;pointer-events:none}
+.coinbtn.pick{border-color:var(--cran);box-shadow:0 0 0 4px rgba(179,32,42,.2)}
+.coinbtn.focus{outline:4px solid var(--gold)}
+.coinrow{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+
+/* άβακας, κλάσματα, ισότητες */
+.abacus{border-collapse:collapse;margin:6px 0 4px}
+.abacus th{font:700 17px var(--head);background:var(--spruce);color:#fff;padding:6px 12px;border:2px solid var(--spruce)}
+.abacus th.sp{background:none;border:0}
+.abacus td{border:2px solid var(--spruce);padding:8px;text-align:center;background:#fff}
+.abacus td.comma{border:0;background:none;font:700 38px var(--head);padding:0 6px}
+.eqs{display:flex;flex-wrap:wrap;margin-top:6px}
+.eq{display:inline-flex;align-items:center;gap:8px;font:700 26px var(--head);background:#fff;border:2px dashed #b0bec5;
+  border-radius:14px;padding:8px 14px;margin:6px 10px 6px 0}
+.frac{display:inline-flex;flex-direction:column;align-items:center;margin:0 4px;font-family:var(--head);font-weight:700}
+.frac>span{padding:0 6px;min-width:1.6em;text-align:center}
+.frac>span:first-child{border-bottom:3px solid var(--ink)}
+.row9{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0}
+.eqn{font:700 28px var(--head);min-width:6.5em}
+.sel{font:700 20px var(--head);padding:8px 10px;border:3px solid #90a4ae;border-radius:12px;background:#fff;color:var(--ink)}
+
+/* χρωμάτισε την πλάκα */
+.paint{width:min(100%,340px);margin:6px 0}
+.colbtns{display:grid;grid-template-columns:repeat(10,1fr);margin:0 3px}
+.colbtn{border:0;background:var(--gold);color:#5a3b00;border-radius:6px 6px 0 0;font-size:13px;padding:3px 0;cursor:pointer;margin:0 1px}
+.colbtn:disabled{opacity:.45;cursor:default}
+.pgrid{display:grid;grid-template-columns:repeat(10,1fr);border:3px solid #37474f;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff}
+.cell{aspect-ratio:1;border:1px solid #37474f;cursor:pointer;background:#fff}
+.cell.on{background:radial-gradient(circle,var(--gold) 0 22%,#d32f2f 26%)}
+
+/* τέλος */
+.big{font-size:64px;line-height:1.1}
+.gifts{font-size:30px;letter-spacing:2px;margin:10px 0}
+.rank{font:700 22px var(--head);color:var(--spruce)}
+
+footer{position:relative;z-index:1;text-align:center;color:#b8c9dc;font-size:16px;padding:6px 0 26px}
+
+@media (max-width:520px){
+  body{font-size:18px}
+  .panel>.in{padding:16px 14px}
+  .btn{font-size:20px;padding:11px 20px}
+  .dot{width:29px;height:29px}
+}
+@media (prefers-reduced-motion:reduce){
+  .flake{animation:none;top:calc(var(--y,50)*1vh)}
+  .bulb{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div class="lights" id="lights" aria-hidden="true"></div>
+    <h1>Το Εργαστήρι του Άη Βασίλη</h1>
+    <p class="sub">Δεκαδικοί αριθμοί: δέκατα και εκατοστά</p>
+  </header>
+
+  <main>
+    <section id="start" class="panel">
+      <div class="in letter">
+        <p class="seal" aria-hidden="true">🎅</p>
+        <h2>Γράμμα από τον Άη Βασίλη</h2>
+        <p>Αγαπητά μου ξωτικά,</p>
+        <p>το έλκηθρό μου είναι έτοιμο, αλλά οι λογαριασμοί των δώρων μπερδεύτηκαν! Χρειάζομαι βοήθεια με τους δεκαδικούς αριθμούς, τα δέκατα και τα εκατοστά.</p>
+        <p>Σε κάθε σταθμό που λύνετε, ένα δώρο μπαίνει στο έλκηθρο. Όταν φορτωθούν και τα 10 δώρα, ξεκινάμε!</p>
+        <p class="sign">Ο Άη Βασίλης</p>
+        <ul class="rules">
+          <li>Γράφεις την απάντησή σου και πατάς «Έλεγχος».</li>
+          <li>Αν κάνεις λάθος, παίρνεις μια βοήθεια και ξαναπροσπαθείς.</li>
+          <li>Σωστή απάντηση με την πρώτη: 3 αστέρια ⭐. Με τη δεύτερη: 2. Με την τρίτη: 1.</li>
+        </ul>
+        <p class="center"><button class="btn check" id="go" type="button">Ξεκινάμε! 🛷</button></p>
+      </div>
+    </section>
+
+    <section id="game" hidden>
+      <div id="bar"><div id="track" aria-label="Πρόοδος"></div><div id="score">⭐ 0 / 30</div></div>
+      <div id="card" class="panel"></div>
+    </section>
+
+    <section id="end" class="panel" hidden></section>
+  </main>
+</div>
+
+<footer>© myspiderwebsite</footer>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+
+/* ---------- βοηθητικά ---------- */
+const par=x=>{x=String(x).trim().replace(',','.');return /^\d+(\.\d+)?$/.test(x)?parseFloat(x):NaN;};
+const same=(a,b)=>Math.abs(par(a)-par(b))<1e-9;
+const fmt2=n=>(n/100).toFixed(2).replace('.',',');
+const inp=(exp,cls)=>`<input class="ans ${cls||''}" type="text" inputmode="decimal" autocomplete="off" data-exp="${exp}" aria-label="απάντηση">`;
+const frac=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const coin=(k,t)=>`<span class="coin ${k}" aria-hidden="true">${t}</span>`;
+const pick=(name,val,c,label)=>`<label class="coinbtn"><input type="radio" name="${name}" value="${val}">${c}<span>${label}</span></label>`;
+const sel=exp=>`<select class="sel" data-exp="${exp}" aria-label="Σωστό ή λάθος"><option value="">Διάλεξε…</option><option value="ok">Σωστό ✔</option><option value="no">Λάθος ✘</option></select>`;
+
+function gridSVG(cols,extra){
+  const c=24,W=c*10;
+  let s=`<svg class="gridsvg" viewBox="0 0 ${W+4} ${W+4}" role="img" aria-label="Πλάκα με 100 τετραγωνάκια">`;
+  for(let x=0;x<10;x++)for(let y=0;y<10;y++){
+    const on=x<cols||(x===cols&&y<extra),px=x*c+2,py=y*c+2;
+    s+=`<rect x="${px}" y="${py}" width="${c}" height="${c}" fill="${on?'#d32f2f':'#fff'}" stroke="#37474f" stroke-width="1.2"/>`;
+    if(on)s+=`<circle cx="${px+c/2}" cy="${py+c/2}" r="5" fill="#f4c24d"/>`;
+  }
+  return s+`<rect x="2" y="2" width="${W}" height="${W}" fill="none" stroke="#37474f" stroke-width="3"/></svg>`;
+}
+function blocksSVG(u,t,h){
+  const rodX=150,sqX=rodX+t*26+22,line='#8a4b00',fill='#f28c1c';
+  let s='<svg class="blocks" viewBox="0 0 330 140" role="img" aria-label="Τουβλάκια: μεγάλο τετράγωνο, ράβδοι και μικρά τετράγωνα">';
+  for(let i=0;i<u;i++)s+=`<rect x="${4+i*130}" y="10" width="120" height="120" rx="3" fill="${fill}" stroke="${line}" stroke-width="3"/>`;
+  for(let i=0;i<t;i++){
+    const x=rodX+i*26;
+    s+=`<rect x="${x}" y="10" width="14" height="120" fill="${fill}" stroke="${line}" stroke-width="2"/>`;
+    for(let k=1;k<10;k++)s+=`<line x1="${x}" x2="${x+14}" y1="${10+k*12}" y2="${10+k*12}" stroke="${line}" stroke-width="1"/>`;
+  }
+  for(let j=0;j<h;j++)s+=`<rect x="${sqX}" y="${10+j*24}" width="14" height="14" fill="${fill}" stroke="${line}" stroke-width="2"/>`;
+  return s+'</svg>';
+}
+
+/* ---------- οι σταθμοί ---------- */
+const S=[
+{icon:'💡',title:'Τα φωτάκια του δέντρου',
+ story:'Ο Άη Βασίλης στόλισε το δέντρο του εργαστηρίου με φωτάκια. Η πλάκα έχει 100 τετραγωνάκια και είναι 1 μονάδα. Τα κόκκινα τετραγωνάκια έχουν αναμμένο φωτάκι.',
+ body:()=>`<div class="vis">${gridSVG(3,0)}<div>
+   <p class="q">Πόσα δέκατα της μονάδας είναι αναμμένα;<br>${inp('3','w3')} δέκατα</p>
+   <p class="q">Ποιος δεκαδικός αριθμός φαίνεται;<br>${inp('0,3')}</p></div></div>`,
+ h:['Κάθε γεμάτη στήλη της πλάκας είναι ένα δέκατο, δηλαδή 0,1. Μέτρα τις κόκκινες στήλες.',
+    'Οι κόκκινες στήλες είναι τρεις. Στον δεκαδικό αριθμό, τα δέκατα γράφονται αμέσως μετά την υποδιαστολή.']},
+
+{icon:'🔔',title:'Τα στολίδια της πλάκας',
+ story:'Τα ξωτικά κρέμασαν στολίδια και σε μια δεύτερη πλάκα. Κάθε τετραγωνάκι είναι ένα εκατοστό της μονάδας. Τα κόκκινα τετραγωνάκια έχουν στολίδι.',
+ body:()=>`<div class="vis">${gridSVG(2,7)}<div>
+   <p class="q">Πόσα εκατοστά έχουν στολίδι;<br>${inp('27','w3')} εκατοστά</p>
+   <p class="q">Ποιος δεκαδικός αριθμός φαίνεται;<br>${inp('0,27')}</p></div></div>`,
+ h:['Κάθε τετραγωνάκι είναι ένα εκατοστό (0,01). Μια γεμάτη στήλη έχει 10 τετραγωνάκια.',
+    'Δύο γεμάτες στήλες έχουν 20 τετραγωνάκια, και υπάρχουν άλλα 7 στην επόμενη στήλη.']},
+
+{icon:'🍬',title:'Το χριστουγεννιάτικο παζάρι',
+ story:'Ο Άη Βασίλης αγοράζει καραμέλες για τα δώρα. Κάθε κουτί έχει 100 καραμέλες μπαστουνάκι και κοστίζει 1 €. Σε κάθε στήλη της πλάκας υπάρχουν 10 καραμέλες.',
+ body:()=>`<p class="q"><b>α)</b> Ο Άη Βασίλης παίρνει μία στήλη, δηλαδή το 0,1 του κουτιού. Με ποιο κέρμα πληρώνει; Διάλεξε.</p>
+   <div class="coins" data-exp="10" role="radiogroup" aria-label="Διάλεξε κέρμα">
+     ${pick('c3','1',coin('c1','1λ'),'1 λεπτό')}${pick('c3','10',coin('c10','10λ'),'10 λεπτά')}${pick('c3','100',coin('e1','1€'),'1 €')}
+   </div>
+   <p class="q"><b>β)</b> Ένα ξωτικό παίρνει 8 καραμέλες, δηλαδή το 0,08 του κουτιού. Πόσα κέρματα του 1 λεπτού πρέπει να δώσει;<br>${inp('8','w3')} κέρματα</p>`,
+ h:['Το 1 € έχει 100 λεπτά. Ένα δέκατο του ευρώ και ένα εκατοστό του ευρώ πόσα λεπτά είναι;',
+    'Το 0,1 € είναι 10 λεπτά και το 0,01 € είναι 1 λεπτό. Το 0,08 € είναι 8 εκατοστά, και κάθε εκατοστό είναι ένα κέρμα του 1 λεπτού.']},
+
+{icon:'💰',title:'Το ταμείο του παζαριού',
+ story:'Ένα κουτί με στολίδια κοστίζει 2,45 €. Ο Άη Βασίλης έχει κέρματα του 1 €, των 10 λεπτών και του 1 λεπτού. Πόσα από κάθε είδος πρέπει να δώσει, ώστε να πληρώσει ακριβώς με όσο το δυνατόν λιγότερα κέρματα;',
+ body:()=>`<div class="coinrow">${coin('e1','1€')}<span>κέρματα του 1 €:</span>${inp('2','w3')}</div>
+   <div class="coinrow">${coin('c10','10λ')}<span>κέρματα των 10 λεπτών:</span>${inp('4','w3')}</div>
+   <div class="coinrow">${coin('c1','1λ')}<span>κέρματα του 1 λεπτού:</span>${inp('5','w3')}</div>`,
+ h:['Το 2,45 € έχει 2 μονάδες, 4 δέκατα και 5 εκατοστά.',
+    'Η μονάδα είναι κέρμα του 1 €, το δέκατο είναι κέρμα των 10 λεπτών και το εκατοστό είναι κέρμα του 1 λεπτού.']},
+
+{icon:'🧸',title:'Το εργαστήρι των ξωτικών',
+ story:'Ένα ξωτικό έφτιαξε έναν αριθμό με τουβλάκια. Το μεγάλο τετράγωνο είναι 1 μονάδα, κάθε ράβδος είναι 1 δέκατο και κάθε μικρό τετραγωνάκι είναι 1 εκατοστό. Συμπλήρωσε τον άβακα.',
+ body:()=>`${blocksSVG(1,3,5)}
+   <table class="abacus"><tr><th>μονάδες</th><th class="sp"></th><th>δέκατα</th><th>εκατοστά</th></tr>
+   <tr><td>${inp('1','w3')}</td><td class="comma">,</td><td>${inp('3','w3')}</td><td>${inp('5','w3')}</td></tr></table>
+   <p class="q">Ο αριθμός είναι: ${inp('1,35')}</p>`,
+ h:['Μέτρησε χωριστά: πόσα μεγάλα τετράγωνα, πόσες ράβδοι και πόσα μικρά τετραγωνάκια υπάρχουν.',
+    'Στον αριθμό, η υποδιαστολή χωρίζει τις μονάδες από τα δέκατα και τα εκατοστά.']},
+
+{icon:'🎨',title:'Το περιτύλιγμα των δώρων',
+ story:'Τα ξωτικά χρωματίζουν το περιτύλιγμα των δώρων. Χρωμάτισε στην πλάκα το 0,34. Πάτα ένα τετραγωνάκι ή σύρε πάνω στην πλάκα για να χρωματίσεις. Το κουμπί ▼ πάνω από μια στήλη χρωματίζει ολόκληρη τη στήλη.',
+ body:()=>`<div class="paint"><div class="colbtns">${Array.from({length:10},(_,x)=>`<button type="button" class="colbtn" data-c="${x}" aria-label="Χρωμάτισε ολόκληρη τη στήλη ${x+1}">▼</button>`).join('')}</div><div class="pgrid"></div></div>
+   <button type="button" class="btn ghost" id="clr">Καθάρισε 🧽</button>`,
+ emptyMsg:'Χρωμάτισε πρώτα την πλάκα και μετά πάτα «Έλεγχος».',
+ setup(c){
+   const grid=c.querySelector('.pgrid');
+   grid.innerHTML=Array.from({length:100},(_,k)=>`<div class="cell" data-x="${k%10}" data-y="${Math.floor(k/10)}"></div>`).join('');
+   let mode=null;
+   const end=()=>{mode=null;};
+   grid.addEventListener('pointerdown',e=>{
+     if(st.done)return; const el=e.target.closest('.cell'); if(!el)return;
+     e.preventDefault(); mode=!el.classList.contains('on'); el.classList.toggle('on',mode);
+   });
+   grid.addEventListener('pointermove',e=>{
+     if(mode===null||st.done)return;
+     const el=document.elementFromPoint(e.clientX,e.clientY);
+     if(el&&el.classList.contains('cell'))el.classList.toggle('on',mode);
+   });
+   ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(n=>grid.addEventListener(n,end));
+   c.querySelectorAll('.colbtn').forEach(b=>b.addEventListener('click',()=>{
+     if(st.done)return;
+     const cells=[...grid.querySelectorAll(`.cell[data-x="${b.dataset.c}"]`)];
+     const all=cells.every(k=>k.classList.contains('on'));
+     cells.forEach(k=>k.classList.toggle('on',!all));
+   }));
+   c.querySelector('#clr').addEventListener('click',()=>{
+     if(st.done)return; grid.querySelectorAll('.cell.on').forEach(k=>k.classList.remove('on'));
+   });
+ },
+ custom(c){
+   const n=c.querySelectorAll('.cell.on').length;
+   if(n===0)return{empty:true};
+   return{ok:n===34,note:`Έχεις χρωματίσει ${n} ${n===1?'εκατοστό':'εκατοστά'}, δηλαδή ${fmt2(n)}.`};
+ },
+ reveal(c){c.querySelectorAll('.cell').forEach(k=>{const x=+k.dataset.x,y=+k.dataset.y;k.classList.toggle('on',x<3||(x===3&&y<4));});},
+ h:['Το 0,34 είναι 34 εκατοστά. Μια γεμάτη στήλη είναι 10 εκατοστά, δηλαδή ένα δέκατο.',
+    'Δοκίμασε 3 γεμάτες στήλες και άλλα 4 τετραγωνάκια στην επόμενη στήλη.']},
+
+{icon:'⚖️',title:'Η ζυγαριά των δώρων',
+ story:'Ο Άη Βασίλης ελέγχει πόσα δέκατα και πόσα εκατοστά χωράνε σε μία μονάδα.',
+ body:()=>`<div class="vis">${gridSVG(1,0).replace('class="gridsvg"','class="gridsvg small"')}
+   <div class="legend">Η πλάκα είναι <b>1 μονάδα</b>.<br>Η κόκκινη στήλη είναι <b>1 δέκατο</b>.</div></div>
+   <div class="eqs"><div class="eq">1 μονάδα = ${inp('10','w3')} δέκατα</div>
+   <div class="eq">1 μονάδα = ${inp('100','w3')} εκατοστά</div>
+   <div class="eq">1 δέκατο = ${inp('10','w3')} εκατοστά</div></div>`,
+ h:['Η πλάκα είναι 1 μονάδα. Έχει 10 στήλες και σε κάθε στήλη υπάρχουν 10 τετραγωνάκια.',
+    'Η μονάδα έχει 10 δέκατα και 100 εκατοστά. Άρα κάθε δέκατο έχει 10 εκατοστά.']},
+
+{icon:'✉️',title:'Το γράμμα του ξωτικού',
+ story:'Ένα ξωτικό έγραψε στο γράμμα του αριθμούς με δεκαδικά κλάσματα. Βοήθησέ το να τους γράψει ως δεκαδικούς αριθμούς και αντίστροφα.',
+ body:()=>`<div class="eqs">
+   <div class="eq">${frac(1,10)} = ${inp('0,1')}</div>
+   <div class="eq">${frac(1,100)} = ${inp('0,01')}</div>
+   <div class="eq">${frac(7,100)} = ${inp('0,07')}</div>
+   <div class="eq">0,9 = ${frac(inp('9','w3'),10)}</div>
+   <div class="eq">0,03 = ${frac(inp('3','w3'),100)}</div></div>`,
+ h:['Το 1/10 διαβάζεται «ένα δέκατο» και γράφεται 0,1. Το 1/100 διαβάζεται «ένα εκατοστό» και γράφεται 0,01.',
+    'Όταν ο παρονομαστής είναι 10, ο δεκαδικός έχει ένα δεκαδικό ψηφίο. Όταν είναι 100, έχει δύο (για παράδειγμα, το 5/100 γράφεται 0,05).']},
+
+{icon:'📜',title:'Η λίστα του Άη Βασίλη',
+ story:'Ένα ξωτικό έγραψε στη λίστα του Άη Βασίλη μερικές ισότητες. Διάλεξε ποιες είναι σωστές και ποιες λάθος.',
+ body:()=>[['5,60 = 5,6','ok'],['2,05 = 2,5','no'],['0,70 = 0,7','ok'],['4,10 = 4,01','no']]
+   .map(([t,a])=>`<div class="row9"><span class="eqn">${t}</span>${sel(a)}</div>`).join(''),
+ h:['Το μηδέν στο τέλος του δεκαδικού μέρους δεν αλλάζει την αξία του αριθμού. Ένα μηδέν ανάμεσα στα ψηφία όμως την αλλάζει!',
+    'Σύγκρινε τα δέκατα: το 2,05 έχει 0 δέκατα, ενώ το 2,5 έχει 5 δέκατα.']},
+
+{icon:'🛷',title:'Το έλκηθρο ξεκινά!',
+ story:'Για να φορτωθεί το τελευταίο δώρο, γράψε τους αριθμούς από τα ψηφία τους. Αν μια θέση έχει 0, γράψε το 0 στη θέση του.',
+ body:()=>`<div class="eqs">
+   <div class="eq">5 μονάδες, 0 δέκατα, 8 εκατοστά = ${inp('5,08')}</div>
+   <div class="eq">3 μονάδες και 2 δέκατα = ${inp('3,2')}</div>
+   <div class="eq">0 μονάδες, 0 δέκατα, 9 εκατοστά = ${inp('0,09')}</div></div>`,
+ h:['Γράψε πρώτα τις μονάδες, μετά την υποδιαστολή και μετά τα δέκατα και τα εκατοστά.',
+    'Για παράδειγμα, 2 μονάδες, 0 δέκατα και 4 εκατοστά γράφονται 2,04.']}
+];
+
+/* ---------- κατάσταση ---------- */
+const st={i:0,wrong:0,done:false,score:0,res:[]};
+const card=$('#card');
+const GOOD=['Μπράβο! Το δώρο μπήκε στο έλκηθρο! 🎁','Τέλεια! Ένα δώρο ακόμα φορτώθηκε! 🎁','Σωστά! Ο Άη Βασίλης χαμογελά! 🎅','Εξαιρετικά! Το έλκηθρο γεμίζει! 🛷'];
+
+function mark(el,state){
+  el.classList.remove('ok','bad','shown');
+  if(state)el.classList.add(state);
+}
+function say(msg,kind){const f=$('#fb');f.className='fb show '+kind;f.textContent=msg;}
+
+function renderTrack(){
+  $('#track').innerHTML=S.map((s,i)=>{
+    let c='dot',t=i+1;
+    if(st.res[i]!==undefined){c+=st.res[i]>0?' done':' skip';t='🎁';}
+    else if(i===st.i)c+=' cur';
+    return `<span class="${c}" title="Σταθμός ${i+1}">${t}</span>`;
+  }).join('');
+  $('#score').textContent=`⭐ ${st.score} / ${S.length*3}`;
+}
+
+function showStation(i){
+  st.i=i;st.wrong=0;st.done=false;
+  const s=S[i];
+  card.innerHTML=`<div class="in">
+    <div class="st-head"><span class="st-ico" aria-hidden="true">${s.icon}</span><div><div class="st-num">Σταθμός ${i+1} από ${S.length}</div><h2>${s.title}</h2></div></div>
+    <p class="story">${s.story}</p>
+    <div class="body">${s.body()}</div>
+    <div class="actions"><button type="button" class="btn check" id="chk">Έλεγχος ✔</button><button type="button" class="btn next" id="nxt" hidden>${i===S.length-1?'Δες το έλκηθρο 🛷':'Επόμενος σταθμός 🛷'}</button></div>
+    <div class="fb" id="fb" role="status" aria-live="polite"></div></div>`;
+  $('#chk').onclick=check;
+  $('#nxt').onclick=next;
+  if(s.setup)s.setup(card);
+  renderTrack();
+  $('#bar').scrollIntoView({block:'start'});
+}
+
+function lock(){
+  card.querySelectorAll('.in input,.in select,.colbtn,#clr').forEach(e=>{e.disabled=true;});
+  $('#chk').hidden=true;
+}
+function showNext(){$('#nxt').hidden=false;$('#nxt').focus({preventScroll:true});}
+
+function check(){
+  if(st.done)return;
+  const s=S[st.i];
+  const inputs=[...card.querySelectorAll('.ans')],sels=[...card.querySelectorAll('select.sel')],groups=[...card.querySelectorAll('.coins')];
+  const cust=s.custom?s.custom(card):null;
+  const empty=inputs.some(e=>!e.value.trim())||sels.some(e=>!e.value)||groups.some(g=>!g.querySelector('input:checked'))||(cust&&cust.empty);
+  if(empty){say(s.emptyMsg||'Συμπλήρωσε πρώτα όλα τα κουτάκια και μετά πάτα «Έλεγχος».','warn');return;}
+  let ok=true;
+  inputs.forEach(e=>{const g=same(e.value,e.dataset.exp);mark(e,g?'ok':'bad');ok=ok&&g;});
+  sels.forEach(e=>{const g=e.value===e.dataset.exp;mark(e,g?'ok':'bad');ok=ok&&g;});
+  groups.forEach(g=>{const k=g.querySelector('input:checked').value===g.dataset.exp;mark(g,k?'ok':'bad');ok=ok&&k;});
+  if(cust&&!cust.ok)ok=false;
+  const note=cust&&cust.note?cust.note+' ':'';
+  if(ok){
+    st.done=true;
+    const pts=Math.max(1,3-st.wrong);
+    st.score+=pts;st.res[st.i]=pts;
+    lock();
+    say(`${note}${GOOD[st.i%GOOD.length]} +${pts} ${pts===1?'αστέρι':'αστέρια'} ⭐`,'good');
+    renderTrack();showNext();
+    return;
+  }
+  st.wrong++;
+  if(st.wrong>=3){reveal(s,note);return;}
+  if(st.wrong===1)say(`${note}Όχι ακόμα, αλλά δοκίμασε ξανά! 💡 ${s.h[0]}`,'hint');
+  else say(`${note}Μια ακόμα βοήθεια: ${s.h[1]} Έχεις μία τελευταία προσπάθεια!`,'hint');
+}
+
+function reveal(s,note){
+  st.done=true;st.res[st.i]=0;
+  card.querySelectorAll('.ans').forEach(e=>{e.value=e.dataset.exp;mark(e,'shown');});
+  card.querySelectorAll('select.sel').forEach(e=>{e.value=e.dataset.exp;mark(e,'shown');});
+  card.querySelectorAll('.coins').forEach(g=>{
+    const r=g.querySelector(`input[value="${g.dataset.exp}"]`);r.checked=true;
+    g.querySelectorAll('.coinbtn').forEach(l=>l.classList.toggle('pick',l.contains(r)));
+    mark(g,'shown');
+  });
+  if(s.reveal)s.reveal(card);
+  lock();
+  say('Αυτός ο σταθμός ήταν δύσκολος! Η σωστή απάντηση φαίνεται με μπλε χρώμα. Κοίτα την καλά και προχώρα, ο επόμενος σταθμός σε περιμένει! 💪','shown');
+  renderTrack();showNext();
+}
+
+function next(){
+  if(st.i<S.length-1)showStation(st.i+1);else showEnd();
+}
+
+function showEnd(){
+  $('#game').hidden=true;
+  const e=$('#end'),max=S.length*3,sc=st.score,solved=st.res.filter(p=>p>0).length;
+  const rank=sc>=27?'🏆 Αρχιξωτικό του Βορρά! Ο Άη Βασίλης σε προσλαμβάνει επίσημα στο εργαστήρι του!'
+    :sc>=20?'🎅 Εξαιρετικό ξωτικό! Σχεδόν τέλειοι λογαριασμοί!'
+    :sc>=12?'🎄 Καλό ξωτικό! Με λίγη εξάσκηση ακόμα θα γίνεις αρχιξωτικό.'
+    :'🌟 Ξωτικό σε εκπαίδευση! Παίξε ξανά και θα τα πας ακόμα καλύτερα.';
+  e.innerHTML=`<div class="in center">
+    <div class="big" aria-hidden="true">🛷🎅</div>
+    <h2>Το έλκηθρο ξεκίνησε!</h2>
+    <p>Μάζεψες <b>${sc} από ${max}</b> αστέρια ⭐<br>Έλυσες σωστά ${solved} από τους ${S.length} σταθμούς χωρίς να δεις τη λύση.</p>
+    <div class="gifts" aria-hidden="true">${'🎁'.repeat(S.length)}</div>
+    <p class="rank">${rank}</p>
+    <p>Ο Άη Βασίλης σε ευχαριστεί για τη βοήθεια. Καλά Χριστούγεννα! 🎄</p>
+    <p><button class="btn check" id="again" type="button">Παίζουμε ξανά</button></p></div>`;
+  e.hidden=false;
+  $('#again').onclick=()=>{st.score=0;st.res=[];e.hidden=true;$('#game').hidden=false;showStation(0);};
+  e.scrollIntoView({block:'start'});
+}
+
+/* ---------- γενικοί χειριστές ---------- */
+card.addEventListener('input',e=>{
+  if(st.done)return;
+  if(e.target.classList.contains('ans'))mark(e.target,null);
+});
+card.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.type==='radio'){
+    card.querySelectorAll(`input[name="${t.name}"]`).forEach(r=>r.closest('.coinbtn').classList.toggle('pick',r.checked));
+    mark(t.closest('.coins'),null);
+  }else if(t.classList.contains('sel')){mark(t,null);}
+});
+card.addEventListener('focusin',e=>{if(e.target.type==='radio')e.target.closest('.coinbtn').classList.add('focus');});
+card.addEventListener('focusout',e=>{if(e.target.type==='radio')e.target.closest('.coinbtn').classList.remove('focus');});
+card.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.classList.contains('ans')){e.preventDefault();if(st.done)next();else check();}
+});
+
+$('#go').onclick=()=>{
+  $('#start').hidden=true;$('#game').hidden=false;
+  st.score=0;st.res=[];showStation(0);
+};
+
+/* ---------- διακόσμηση ---------- */
+const cols=['#e53935','#fbc02d','#43a047','#42a5f5','#ec407a'],L=$('#lights');
+for(let i=0;i<22;i++){
+  const b=document.createElement('span');b.className='bulb';
+  b.style.setProperty('--c',cols[i%5]);b.style.animationDelay=(i%5*0.5)+'s';L.appendChild(b);
+}
+const snow=$('#snow');
+for(let i=0;i<38;i++){
+  const f=document.createElement('span'),sz=4+Math.random()*9;
+  f.className='flake';
+  f.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;--s:${sz.toFixed(1)}px;--dx:${(Math.random()*80-40)|0}px;--y:${(Math.random()*100)|0};`+
+    `animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*16).toFixed(1)}s`;
+  snow.appendChild(f);
+}
+})();
+</script>
+</body>
+</html>
