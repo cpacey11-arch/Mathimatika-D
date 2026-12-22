@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ο ιστός του 8</title>
+<style>
+body{margin:0 auto;max-width:520px;padding:16px;background:#1d2154;color:#fff;font:21px/1.4 "Comic Sans MS","Trebuchet MS",sans-serif;text-align:center}
+h1{margin:4px 0;color:#ffd75e}svg{width:100%;max-height:40vh}
+select,button,output{font:inherit;border:0;border-radius:14px;padding:10px;background:#fff;color:#1d2154}
+#q{font-size:44px;margin:6px}output{display:inline-block;min-width:3em;font-size:34px}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+button{font-weight:bold;font-size:28px;cursor:pointer}#ok{background:#ffd75e}
+#msg{min-height:3em}#sp{transition:transform .6s}footer{font-size:15px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){#sp{transition:none}}
+</style></head><body>
+<h1>Ο ιστός του 8</h1>
+<select id="lv" aria-label="Μέρα"></select>
+<svg viewBox="0 0 300 300" role="img" aria-label="Ιστός με δροσοσταλίδες"><g id="web" stroke="#8f9bd8" fill="none"></g><g id="drops"></g>
+<g id="sp"><path d="M-7-4L-19-13M-9 1L-22-1M-8 6L-19 15M7-4L19-13M9 1L22-1M8 6L19 15" stroke="#ff9ac1" stroke-width="3" fill="none"/><circle r="12" fill="#ff6fa8"/><circle cx="-4" cy="-3" r="3.5" fill="#fff"/><circle cx="4" cy="-3" r="3.5" fill="#fff"/><circle cx="-4" cy="-3" r="1.6"/><circle cx="4" cy="-3" r="1.6"/><path d="M-4 4Q0 8 4 4" stroke="#1d2154" stroke-width="1.5" fill="none"/></g></svg>
+<div id="q" aria-live="polite"></div>
+<output id="a"></output>
+<div id="pad"></div>
+<p id="msg" aria-live="polite"></p>
+<footer>© myspiderwebsite</footer>
+<script>
+const D=[["Διπλασιάζω",[1,2,4,2,1,4,2,4]],["Το 5 και το 10",[5,10,2,5,4,10,1,5]],["Το 3",[3,2,3,5,4,3,10,1]],["Το 6",[6,5,6,3,6,4,6,10]],["Επανάληψη ως το 6",[4,6,2,5,3,6,1,4]],["Το 7",[7,6,7,5,7,3,7,2]],["Το 8",[8,7,8,4,8,6,8,10]],["Το 9",[9,10,9,8,9,7,9,5]],["Τα δύσκολα",[7,9,6,8,9,7,8,6]],["Όλα μαζί",[6,3,9,1,7,4,10,8,2,5]]];
+const $=i=>document.getElementById(i),P=(r,t)=>[150+r*Math.cos(t),150+r*Math.sin(t)];
+let w='';for(let i=0;i<10;i++)w+=`M150 150L${P(145,i*Math.PI/5)}`;
+for(let r=35;r<=140;r+=35){w+='M'+P(r,0);for(let i=1;i<=10;i++)w+='L'+P(r,i*Math.PI/5)}
+$('web').innerHTML=`<path d="${w}"/>`;
+D.forEach((d,k)=>$('lv').add(new Option('Μέρα '+(k+1)+': '+d[0],k)));
+let queue,got,total,miss,typed,wait;
+const move=(x,y)=>$('sp').style.transform=`translate(${x}px,${y}px)`;
+function start(){const f=D[$('lv').value][1];queue=f.map((n,i)=>({n,s:i%2})).sort(()=>Math.random()-.5);total=f.length;got=miss=0;wait=false;
+$('drops').innerHTML=f.map((_,i)=>{const[x,y]=P(115,i*2*Math.PI/total-1.57);return`<circle cx="${x}" cy="${y}" r="9" fill="#1d2154" stroke="#7fe3ff" stroke-width="2"/>`}).join('');
+move(150,150);$('msg').textContent='Βρες την απάντηση και πάτα «Έλεγχος».';ask()}
+function ask(){typed='';$('a').textContent='';const c=queue[0];$('q').textContent=(c.s?`8 × ${c.n}`:`${c.n} × 8`)+' = ;'}
+function check(){if(wait)return;if(!queue.length)return next();if(!typed)return;const c=queue[0],r=c.n*8;
+if(+typed===r){const d=$('drops').children[got++];d.setAttribute('fill','#7fe3ff');move(+d.getAttribute('cx'),+d.getAttribute('cy'));queue.shift();$('msg').textContent='Σωστά! Μάζεψες μια δροσοσταλίδα.'}
+else{miss++;queue.push(queue.shift());$('msg').textContent=`Όχι ακόμα. ${c.n} × 8 = ${r}. Πες το 3 φορές, θα σε ξαναρωτήσω.`}
+wait=true;setTimeout(()=>{wait=false;if(queue.length)ask();else end()},+typed===r?700:3000)}
+function end(){const stars=miss==0?3:miss==1?2:1;$('q').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('a').textContent='';
+$('msg').textContent=miss<=1?'Μπράβο! Ο ιστός γέμισε. Πάτα «Έλεγχος» για την επόμενη μέρα.':`Ο ιστός γέμισε, με ${miss} λάθη. Πάτα «Έλεγχος» για να ξαναπαίξεις τη μέρα.`}
+function next(){const s=$('lv');if(miss<=1&&+s.value<9)s.value=+s.value+1;save();start()}
+function save(){try{localStorage.setItem('istos8',$('lv').value)}catch(e){}}
+function press(k){if(wait||!queue.length)return;typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,2);$('a').textContent=typed}
+['1','2','3','4','5','6','7','8','9','⌫','0','Έλεγχος'].forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k==='Έλεγχος'){b.id='ok';b.onclick=check}else b.onclick=()=>press(k);$('pad').append(b)});
+addEventListener('keydown',e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter'){e.preventDefault();check()}});
+$('lv').onchange=()=>{if(wait){$('lv').blur()}save();if(!wait)start()};
+try{$('lv').value=localStorage.getItem('istos8')||0}catch(e){}
+start();
+</script></body></html>
